@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Cashflow">
+  <meta name="theme-color" content="#0f172a">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <title>Cashflow</title>
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- Month View -->
+  <div id="view-month" class="view">
+    <div class="view-header">
+      <button class="nav-btn" id="prev-month" aria-label="Previous month">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <span class="month-title" id="month-title">Month</span>
+      <button class="nav-btn" id="next-month" aria-label="Next month">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+      <button class="add-btn" id="open-add-sheet" aria-label="Add transaction">+</button>
+    </div>
+    <div class="view-scroll" id="month-content"></div>
+  </div>
+
+  <!-- Forecast View -->
+  <div id="view-forecast" class="view">
+    <div class="view-header">
+      <h1>Forecast</h1>
+    </div>
+    <div class="view-scroll">
+      <div class="forecast-cards" id="forecast-cards"></div>
+
+      <div id="chart-wrap">
+        <canvas id="forecast-chart" height="160"></canvas>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">Monthly Breakdown</div>
+        <table class="forecast-table">
+          <thead>
+            <tr>
+              <th>Month</th>
+              <th>In</th>
+              <th>Out</th>
+              <th>Closing</th>
+            </tr>
+          </thead>
+          <tbody id="forecast-tbody"></tbody>
+        </table>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">Savings</div>
+        <div id="savings-stats"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Setup View -->
+  <div id="view-setup" class="view">
+    <div class="view-header">
+      <h1>Setup</h1>
+    </div>
+    <div class="view-scroll">
+      <div class="setup-section" id="anchor-section"></div>
+      <div class="setup-section" id="income-section"></div>
+      <div class="setup-section" id="outgoings-section"></div>
+      <div class="setup-section" id="defaults-section"></div>
+    </div>
+  </div>
+
+  <!-- Tab Bar -->
+  <nav id="tab-bar">
+    <button class="tab-btn active" data-tab="month">
+      <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+        <line x1="16" y1="2" x2="16" y2="6"/>
+        <line x1="8" y1="2" x2="8" y2="6"/>
+        <line x1="3" y1="10" x2="21" y2="10"/>
+      </svg>
+      Month
+    </button>
+    <button class="tab-btn" data-tab="forecast">
+      <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+      </svg>
+      Forecast
+    </button>
+    <button class="tab-btn" data-tab="setup">
+      <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+      </svg>
+      Setup
+    </button>
+  </nav>
+</div>
+
+<!-- Add One-Off Sheet -->
+<div class="sheet-overlay" id="add-sheet-overlay">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <h3>Add Transaction</h3>
+    <div class="form-group">
+      <label>Type</label>
+      <div class="type-toggle">
+        <label>
+          <input type="radio" name="sheet-type" value="out" checked>
+          <span>Outgoing</span>
+        </label>
+        <label>
+          <input type="radio" name="sheet-type" value="in">
+          <span>Income</span>
+        </label>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Day</label>
+      <input type="number" id="sheet-day" min="1" max="31" placeholder="Day of month" inputmode="numeric">
+    </div>
+    <div class="form-group">
+      <label>Description</label>
+      <input type="text" id="sheet-label" placeholder="e.g. Restaurant">
+    </div>
+    <div class="form-group">
+      <label>Amount (£)</label>
+      <input type="number" id="sheet-amount" placeholder="0.00" step="0.01" inputmode="decimal">
+    </div>
+    <div style="display:flex;gap:8px;margin-top:4px">
+      <button class="btn-primary" style="flex:1;background:#666" id="sheet-cancel">Cancel</button>
+      <button class="btn-primary" style="flex:2" id="sheet-save">Add Transaction</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
